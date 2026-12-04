@@ -97,14 +97,14 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-04T01:40:59Z",
-    "cuota": 335,
+    "updated": "2026-12-04T02:17:01Z",
+    "cuota": 369,
     "multa": {
       "total": 1450,
       "original": 3000,
       "titulo": "La multa del 13 de septiembre",
       "texto": "Ese partido no se jugó porque no completamos. La liga cobraba {original} y la dejó en {multaTotal}. La pagan los que estaban en el equipo y no confirmaron ese partido.",
-      "plazo": "Se puede pagar en dos partes: la mitad antes del partido del 25 de octubre y el resto antes del 1 de noviembre.",
+      "plazo": "Todo debe quedar liquidado este fin de semana, a más tardar el domingo 6 de diciembre de 2026.",
       "exentosTexto": "Confirmaron ese partido o llegaron después",
       "porJugador": 162
     },
@@ -164,7 +164,7 @@
       "deposito",
       "uniforme_portero"
     ],
-    "cuotaNota": "La cuota cubre la inscripción, las credenciales enmicadas, el depósito, los balones y lo del portero. Lo de los jugadores que salieron del equipo se reparte entre los que seguimos, los 20 que pagamos:",
+    "cuotaNota": "La cuota cubre la inscripción, las credenciales enmicadas, el depósito, los balones y el uniforme del portero. Lo de los jugadores que salieron del equipo se reparte entre los que seguimos, los 20 que pagamos: los que entraron con el torneo avanzado pagan $200 y los demás $369.",
     "cuentas": [
       {
         "player": "carrillo",
@@ -204,7 +204,7 @@
       },
       {
         "player": "metra",
-        "aportado": 497,
+        "aportado": 531,
         "multa": true,
         "why": ""
       },
@@ -265,24 +265,28 @@
       {
         "player": "isaias",
         "aportado": 0,
+        "cuota": 200,
         "multa": false,
         "why": "llegó después"
       },
       {
         "player": "jose",
         "aportado": 0,
+        "cuota": 200,
         "multa": false,
         "why": "llegó después"
       },
       {
         "player": "angel",
         "aportado": 0,
+        "cuota": 200,
         "multa": false,
         "why": "llegó después"
       },
       {
         "player": "jordy",
         "aportado": 0,
+        "cuota": 200,
         "multa": false,
         "why": "llegó después"
       }
@@ -360,7 +364,7 @@
         "q": "¿Cuánto me toca pagar?",
         "k": "cuanto toca pagar debo mi cuenta falta total cantidad",
         "a": [
-          "La cuota es de **{cuota}** para todos. Si no confirmaste el partido del 13 de septiembre, pagas además la multa de **{multa}**, y en ese caso son **{cuotaMasMulta}** en total.",
+          "La cuota general es de **{cuota}**. Los que entraron con el torneo avanzado pagan **$200** de cuota. Si no confirmaste el partido del 13 de septiembre, pagas además la multa de **{multa}**.",
           "Elige tu nombre en «Mi cuenta» y ves exactamente lo que te falta."
         ]
       },
@@ -377,14 +381,22 @@
         "k": "cuota para que es incluye cubre de donde sale 300",
         "a": [
           "De tu cuota de **{cuota}** va esto a cada concepto: {cuotaDesglose}.",
-          "En «A dónde va tu cuota» ves lo que cuesta cada cosa en total."
+          "Los que pagan $200 ven su propio desglose en «Mi cuenta». En «A dónde va tu cuota» ves lo que cuesta cada cosa en total."
         ]
       },
       {
         "q": "¿Por qué la cuota subió de $250 a {cuota}?",
         "k": "subio aumento 250 300 cambio por que mas",
         "a": [
-          "Los $250 del inicio se calcularon con menos credenciales y sin contar al portero. Después se hicieron más credenciales, todas enmicadas, el equipo decidió cubrir lo del portero entre todos y salieron jugadores: lo que ellos no pagaron se reparte entre los que seguimos. Con eso la cuota quedó en {cuota}."
+          "Los $250 del inicio se calcularon con menos credenciales y sin contar al portero. Después se hicieron más credenciales, todas enmicadas, el equipo decidió cubrir lo del portero entre todos y salieron jugadores: lo que ellos no pagaron se reparte entre los que seguimos. La cuota cubre inscripción, credenciales enmicadas, depósito, balones y uniforme del portero. Con eso la cuota quedó en {cuota}, y los que entraron con el torneo avanzado pagan $200."
+        ]
+      },
+      {
+        "q": "¿Por qué los que entraron después pagan $200?",
+        "k": "entraron despues torneo avanzado 200 menos cuota llegaron tarde",
+        "a": [
+          "Porque entraron con el torneo avanzado. Su cuota es de **$200** en vez de **{cuota}**.",
+          "Los demás pagan {cuota}. Lo de los jugadores que salieron se reparte entre los que seguimos."
         ]
       },
       {
@@ -406,7 +418,7 @@
         "q": "¿Cuándo tengo que pagar?",
         "k": "cuando fecha plazo limite pagar antes",
         "a": [
-          "La multa se puede pagar en dos partes: la mitad antes del partido del 25 de octubre y el resto antes del 1 de noviembre.",
+          "Todo debe quedar liquidado este fin de semana, a más tardar el domingo 6 de diciembre de 2026.",
           "La cuota, lo antes posible: lo que va entrando se usa para ir pagando a la liga."
         ]
       },
@@ -478,7 +490,7 @@
     "ingresos": [
       {
         "label": "Préstamo de Metra para las credenciales",
-        "monto": 338
+        "monto": 304
       }
     ],
     "porteroNota": "Lo del portero (cuota, arbitraje y uniforme) lo cubre el equipo."

@@ -6,13 +6,18 @@ export function calc(fin, playersById = {}) {
   const cuentas = (fin.cuentas || []).map((c) => ({ ...c, name: (pById[c.player] || {}).name || c.player }));
   const nMulta = cuentas.filter((c) => c.multa).length;
   const share = nMulta && fin.multa ? (fin.multa.porJugador || fin.multa.total / nMulta) : 0;
-  cuentas.forEach((c) => {
-    c.toca = (fin.cuota || 0) + (c.multa ? share : 0);
-    c.saldo = (c.aportado || 0) - c.toca;
-  });
-  const aportado = sum(cuentas, (c) => c.aportado);
   const liga = fin.liga || [];
   const gastos = fin.gastos || [];
+  const cubre = liga.filter((x) => x.k !== "multa").concat(gastos);
+  const parte = reparto(fin.cuota || 0, cubre);
+  cuentas.forEach((c) => {
+    // Cuota propia de la cuenta si la tiene (p. ej. $200 los que entraron con el torneo avanzado); si no, la cuota general.
+    c.cuota = c.cuota ?? fin.cuota ?? 0;
+    c.toca = c.cuota + (c.multa ? share : 0);
+    c.saldo = (c.aportado || 0) - c.toca;
+    c.parte = reparto(c.cuota, cubre);
+  });
+  const aportado = sum(cuentas, (c) => c.aportado);
   const orden = fin.orden || liga.map((x) => x.k);
   const ligaPag = sum(liga, (x) => x.pagado);
   const gastosPag = sum(gastos, (x) => x.pagado);
@@ -24,8 +29,6 @@ export function calc(fin, playersById = {}) {
       return i > -1 ? { x: gastos[i], src: "gastos" } : null;
     })
     .filter(Boolean);
-  const cubre = liga.filter((x) => x.k !== "multa").concat(gastos);
-  const parte = reparto(fin.cuota || 0, cubre);
   return {
     parte,
     cuentas, nMulta, share, aportado, ligaPag, gastosPag, items, cubre,
