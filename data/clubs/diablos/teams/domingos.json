@@ -5,6 +5,12 @@
   "format": 11,
   "roster": [
     {
+      "player": "carlos",
+      "number": "1",
+      "note": "Portero becado",
+      "arbitraje": false
+    },
+    {
       "player": "carrillo",
       "number": "3"
     },
@@ -91,7 +97,7 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-04T01:25:37Z",
+    "updated": "2026-12-04T01:35:51Z",
     "cuota": 311,
     "multa": {
       "total": 1450,
@@ -220,7 +226,7 @@
       },
       {
         "player": "ismael",
-        "aportado": 0,
+        "aportado": 250,
         "multa": false,
         "why": "confirmó ese partido"
       },
@@ -421,7 +427,14 @@
         "q": "¿Por qué se reparte entre {nPagan} y no entre más?",
         "k": "21 jugadores entre cuantos repartido somos nombres cuantos pagan",
         "a": [
-          "Los {nPagan} que pagamos somos los jugadores que seguimos en el equipo. Lo de los que salieron se reparte entre nosotros."
+          "Los {nPagan} que pagamos somos todos los del plantel menos el portero, que está becado. Lo de los que salieron del equipo se reparte entre nosotros."
+        ]
+      },
+      {
+        "q": "¿Por qué el portero no paga?",
+        "k": "portero carlos becado no paga beca",
+        "a": [
+          "El equipo decidió becarlo entre todos para tener un portero fijo. Se le cubre la cuota, la credencial, el arbitraje y el permiso. Esa parte está repartida dentro de la cuota de {cuota}."
         ]
       },
       {
@@ -451,7 +464,8 @@
         "label": "Préstamo de Metra para las credenciales",
         "monto": 362
       }
-    ]
+    ],
+    "porteroNota": "Lo del portero (cuota, arbitraje y permiso) lo cubre el equipo."
   },
   "lineups": [],
   "matches": [
