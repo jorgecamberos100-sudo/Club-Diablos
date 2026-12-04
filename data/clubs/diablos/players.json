@@ -167,16 +167,6 @@
    "attrs": null
   },
   {
-   "id": "cgonz",
-   "name": "Carlos G.",
-   "positions": [
-    "EXT",
-    "DC"
-   ],
-   "photo": null,
-   "attrs": null
-  },
-  {
    "id": "isaias",
    "name": "Isaias",
    "positions": [
@@ -188,7 +178,7 @@
   },
   {
    "id": "jose",
-   "name": "José Lateral",
+   "name": "José Pascasio",
    "positions": [
     "LAT"
    ],
