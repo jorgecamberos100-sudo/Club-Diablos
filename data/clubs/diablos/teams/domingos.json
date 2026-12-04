@@ -97,7 +97,7 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-04T02:17:01Z",
+    "updated": "2026-12-04T03:55:15Z",
     "cuota": 369,
     "multa": {
       "total": 1450,
@@ -264,7 +264,7 @@
       },
       {
         "player": "isaias",
-        "aportado": 0,
+        "aportado": 200,
         "cuota": 200,
         "multa": false,
         "why": "llegó después"
