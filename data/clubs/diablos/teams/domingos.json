@@ -97,7 +97,7 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-04T03:55:15Z",
+    "updated": "2026-12-04T17:00:09Z",
     "cuota": 369,
     "multa": {
       "total": 1450,
@@ -180,7 +180,7 @@
       },
       {
         "player": "corona",
-        "aportado": 445,
+        "aportado": 531,
         "multa": true,
         "why": ""
       },
