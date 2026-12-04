@@ -15,7 +15,7 @@ function desglose(C, fin, c) {
   const cuota = `<li class="grp-h"><span>Cuota</span><b>${money(fin.cuota)}</b></li>` +
     C.parte.map((x) => `<li class="sub"><span>${esc(x.label)}</span><span>${money(x.monto)}</span></li>`).join("");
   const multa = c.multa
-    ? `<li class="grp-h"><span>Multa del 13 de septiembre</span><b>${money(C.share)}</b></li><li class="sub"><span>${money(fin.multa.total)} entre los ${C.nMulta} que no confirmaron</span><span></span></li>`
+    ? `<li class="grp-h"><span>Multa del 13 de septiembre</span><b>${money(C.share)}</b></li><li class="sub"><span>${money(fin.multa.total)} entre los ${C.nMulta} que no confirmaron${fin.multa.porJugador ? ", redondeado" : ""}</span><span></span></li>`
     : `<li class="grp-h"><span>Multa</span><span class="why">No aplica${c.why ? " · " + esc(c.why) : ""}</span></li>`;
   return cuota + multa;
 }

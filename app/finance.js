@@ -5,7 +5,7 @@ export function calc(fin, playersById = {}) {
   const pById = playersById || {};
   const cuentas = (fin.cuentas || []).map((c) => ({ ...c, name: (pById[c.player] || {}).name || c.player }));
   const nMulta = cuentas.filter((c) => c.multa).length;
-  const share = nMulta && fin.multa ? fin.multa.total / nMulta : 0;
+  const share = nMulta && fin.multa ? (fin.multa.porJugador || fin.multa.total / nMulta) : 0;
   cuentas.forEach((c) => {
     c.toca = (fin.cuota || 0) + (c.multa ? share : 0);
     c.saldo = (c.aportado || 0) - c.toca;
