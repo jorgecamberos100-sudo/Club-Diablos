@@ -10,6 +10,7 @@ run "Base de datos" python3 tests/db/test_db.py
 run "Formaciones" node tests/unit/test_forms.mjs
 run "Posiciones y goleo" node tests/unit/test_standings.mjs
 run "Saldos y CSV" node tests/unit/test_report.mjs
+run "Cuotas por cuenta" node tests/unit/test_finance.mjs
 run "Lectura de actas" node tests/unit/test_ocr.mjs
 run "Asistente de la liga" node tests/unit/test_chat.mjs
 run "Grupos y eliminatorias" node tests/unit/test_bracket.mjs

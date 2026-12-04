@@ -1,6 +1,6 @@
 // Vista de cuentas: lo que falta por pagar, mi cuenta, preguntas, detalle por jugador.
 import { esc, money, norm, fecha, tpl, store } from "../util.js";
-import { calc, textVars } from "../finance.js";
+import { calc, reparto, textVars } from "../finance.js";
 
 const STOP = ["que", "los", "las", "una", "uno", "por", "para", "con", "del", "mis", "como", "cual", "cuales", "esta", "este", "pero", "mas", "sus", "hay", "son", "ser", "soy"];
 
@@ -11,11 +11,13 @@ function status(c) {
 }
 
 // Desglose de lo que le toca a cada uno: cuota por concepto y multa.
+// Cada cuenta muestra su propia cuota: reparto(c.cuota, C.cubre); sin cuota propia, la general.
 function desglose(C, fin, c) {
-  const cuota = `<li class="grp-h"><span>Cuota</span><b>${money(fin.cuota)}</b></li>` +
-    C.parte.map((x) => `<li class="sub"><span>${esc(x.label)}</span><span>${money(x.monto)}</span></li>`).join("");
+  const parte = c.parte || reparto(c.cuota ?? fin.cuota, C.cubre) || C.parte;
+  const cuota = `<li class="grp-h"><span>Cuota</span><b>${money(c.cuota ?? fin.cuota)}</b></li>` +
+    parte.map((x) => `<li class="sub"><span>${esc(x.label)}</span><span>${money(x.monto)}</span></li>`).join("");
   const multa = c.multa
-    ? `<li class="grp-h"><span>Multa del 13 de septiembre</span><b>${money(C.share)}</b></li><li class="sub"><span>${money(fin.multa.total)} entre los ${C.nMulta} que no confirmaron</span><span></span></li>`
+    ? `<li class="grp-h"><span>Multa del 13 de septiembre</span><b>${money(C.share)}</b></li><li class="sub"><span>${money(fin.multa.total)} entre los ${C.nMulta} que no confirmaron${fin.multa.porJugador ? ", redondeado" : ""}</span><span></span></li>`
     : `<li class="grp-h"><span>Multa</span><span class="why">No aplica${c.why ? " · " + esc(c.why) : ""}</span></li>`;
   return cuota + multa;
 }
@@ -131,9 +133,10 @@ export function render(ctx) {
     ${fin.porteroNota ? `<p>${esc(fin.porteroNota)}</p>` : ""}</section>`;
 
   /* cuota */
+  const otrasCuotas = [...new Set(C.cuentas.map((c) => c.cuota).filter((q) => q !== fin.cuota))];
   h += `<section class="s" id="cuota"><h2>A dónde va tu cuota de ${money(fin.cuota)}</h2><p>Cada peso de la cuota se usa para esto. A la derecha, lo que pone cada uno; abajo de cada concepto, lo que cuesta en total.</p>
     <div class="card"><ul class="rows">${C.parte.map((x) => { const y = C.cubre.find((z) => z.k === x.k) || {}; return `<li><span class="t">${esc(x.label)}</span><span class="d">${esc((y.short || y.desc || "").replace(/\.$/, ""))} · total ${money(x.costo)}</span><span class="m"><b>${money(x.monto)}</b></span></li>`; }).join("")}
-    <li class="tot"><span class="t">Tu cuota</span><span class="d">La pagan los ${C.cuentas.length} jugadores; el portero va becado</span><span class="m"><b>${money(fin.cuota)}</b></span></li></ul></div></section>`;
+    <li class="tot"><span class="t">Tu cuota</span><span class="d">${otrasCuotas.length ? "Cuota general; los que entraron con el torneo avanzado pagan " + money(otrasCuotas[0]) + " (abajo)" : "La pagan los " + C.cuentas.length + " jugadores; el portero va becado"}</span><span class="m"><b>${money(fin.cuota)}</b></span></li></ul></div>${otrasCuotas.map((q) => { const p = reparto(q, C.cubre); const quienes = C.cuentas.filter((c) => c.cuota === q).map((c) => c.name).join(", "); return `<p>Los que entraron con el torneo avanzado pagan <b>${money(q)}</b> de cuota (${esc(quienes)}), que se reparte así:</p><div class="card"><ul class="rows">${p.map((x) => `<li><span class="t">${esc(x.label)}</span><span class="d">total ${money(x.costo)}</span><span class="m"><b>${money(x.monto)}</b></span></li>`).join("")}<li class="tot"><span class="t">Cuota</span><span class="d">${esc(quienes)}</span><span class="m"><b>${money(q)}</b></span></li></ul></div>`; }).join("")}</section>`;
 
   /* multa */
   if (fin.multa && fin.multa.total) {
