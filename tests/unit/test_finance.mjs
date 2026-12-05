@@ -33,12 +33,13 @@ const team = JSON.parse(fs.readFileSync(new URL("../../data/clubs/diablos/teams/
 const D = calc(team.finance, {});
 const falta = Object.fromEntries(D.cuentas.map((c) => [c.player, Math.max(0, -c.saldo)]));
 t("Domingos: cuota general 369 y los 4 con 200", team.finance.cuota === 369 && ["isaias", "jose", "angel", "jordy"].every((p) => team.finance.cuentas.find((c) => c.player === p).cuota === 200));
-t("Domingos: falta por jugador", falta.carrillo === 531 && falta.lalo === 531 && falta.kael === 369 && falta.chepo === 0 && falta.alexis === 281 && falta.juan === 201 && falta.gelo === 119 && falta.dani === 119 && falta.irving === 119 && falta.ismael === 119 && falta.roman === 119 && falta.corona === 0 && falta.arturo === 86 && falta.mares === 69 && falta.isaias === 0 && falta.jose === 200 && falta.angel === 200 && falta.jordy === 200 && falta.metra === 0, JSON.stringify(falta));
+t("Domingos: falta por jugador", falta.carrillo === 531 && falta.lalo === 531 && falta.kael === 369 && falta.chepo === 0 && falta.alexis === 281 && falta.juan === 201 && falta.gelo === 119 && falta.dani === 119 && falta.irving === 119 && falta.ismael === 119 && falta.roman === 119 && falta.corona === 0 && falta.arturo === 86 && falta.mares === 69 && falta.isaias === 0 && falta.jose === 200 && falta.angel === 0 && falta.jordy === 200 && falta.metra === 0, JSON.stringify(falta));
 t("Domingos: Jorge G $209 a favor", D.cuentas.find((c) => c.player === "jorge").saldo === 209);
 t("Domingos: Isaías pagó sus $200 y queda al corriente", D.cuentas.find((c) => c.player === "isaias").saldo === 0);
 t("Domingos: Corona pagó sus $531 y queda al corriente", D.cuentas.find((c) => c.player === "corona").saldo === 0);
 t("Domingos: Chepo liquidó sus $531 y queda al corriente", D.cuentas.find((c) => c.player === "chepo").saldo === 0);
-t("Domingos: falta total $3,263 y caja $1,502", D.falta === 3263 && D.caja === 1502, `falta=${D.falta} caja=${D.caja}`);
+t("Domingos: Ángel pagó sus $200 y queda al corriente", D.cuentas.find((c) => c.player === "angel").saldo === 0);
+t("Domingos: falta total $3,063 y caja $1,702", D.falta === 3063 && D.caja === 1702, `falta=${D.falta} caja=${D.caja}`);
 t("Domingos: a la liga $3,750 y uniforme del portero $480", D.ligaFalta === 3750 && D.gastosFalta === 480);
 t("Domingos: cuadre sobran $22 del redondeo", (D.caja + D.falta) - (D.ligaFalta + D.gastosFalta + D.favor + D.ingresos) === 22);
 console.log(`\n${ok} pruebas pasaron, ${bad} fallaron`); process.exit(bad ? 1 : 0);

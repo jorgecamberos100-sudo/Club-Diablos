@@ -97,7 +97,7 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-04T17:32:24Z",
+    "updated": "2026-12-05T05:50:43Z",
     "cuota": 369,
     "multa": {
       "total": 1450,
@@ -278,7 +278,7 @@
       },
       {
         "player": "angel",
-        "aportado": 0,
+        "aportado": 200,
         "cuota": 200,
         "multa": false,
         "why": "llegó después"
