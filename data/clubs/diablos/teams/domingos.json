@@ -97,7 +97,7 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-05T05:50:43Z",
+    "updated": "2026-12-05T06:20:29Z",
     "cuota": 369,
     "multa": {
       "total": 1450,
@@ -487,12 +487,7 @@
         ]
       }
     ],
-    "ingresos": [
-      {
-        "label": "Préstamo de Metra para las credenciales",
-        "monto": 304
-      }
-    ],
+    "ingresos": [],
     "porteroNota": "Lo del portero (cuota, arbitraje y uniforme) lo cubre el equipo."
   },
   "lineups": [],
