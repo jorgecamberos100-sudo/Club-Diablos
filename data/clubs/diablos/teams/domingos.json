@@ -97,7 +97,7 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-05T06:20:29Z",
+    "updated": "2026-12-05T06:59:21Z",
     "cuota": 369,
     "multa": {
       "total": 1450,
@@ -153,7 +153,7 @@
         "k": "uniforme_portero",
         "label": "Uniforme del portero",
         "costo": 480,
-        "pagado": 0,
+        "pagado": 480,
         "desc": "El equipo cubre lo del portero."
       }
     ],
@@ -326,7 +326,7 @@
           "n": "Carlos (portero)",
           "items": "#1 · XL",
           "costo": 480,
-          "pagado": 0,
+          "pagado": 480,
           "estado": "Entregado",
           "pend": "Lo paga el equipo"
         },

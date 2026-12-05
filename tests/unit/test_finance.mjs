@@ -40,7 +40,7 @@ t("Domingos: Corona pagó sus $531 y queda al corriente", D.cuentas.find((c) => 
 t("Domingos: Chepo liquidó sus $531 y queda al corriente", D.cuentas.find((c) => c.player === "chepo").saldo === 0);
 t("Domingos: Ángel pagó sus $200 y queda al corriente", D.cuentas.find((c) => c.player === "angel").saldo === 0);
 t("Domingos: el préstamo de Metra ya se cobró de la caja y no se debe nada", D.ingresos === 0 && team.finance.ingresos.length === 0);
-t("Domingos: falta total $3,063 y caja $1,398", D.falta === 3063 && D.caja === 1398, `falta=${D.falta} caja=${D.caja}`);
-t("Domingos: a la liga $3,750 y uniforme del portero $480", D.ligaFalta === 3750 && D.gastosFalta === 480);
+t("Domingos: falta total $3,063 y caja $918", D.falta === 3063 && D.caja === 918, `falta=${D.falta} caja=${D.caja}`);
+t("Domingos: a la liga $3,750 y uniforme del portero pagado ($0 por pagar)", D.ligaFalta === 3750 && D.gastosFalta === 0);
 t("Domingos: cuadre sobran $22 del redondeo", (D.caja + D.falta) - (D.ligaFalta + D.gastosFalta + D.favor + D.ingresos) === 22);
 console.log(`\n${ok} pruebas pasaron, ${bad} fallaron`); process.exit(bad ? 1 : 0);
