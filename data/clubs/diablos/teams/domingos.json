@@ -97,7 +97,7 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-05T06:59:21Z",
+    "updated": "2026-12-05T16:49:34Z",
     "cuota": 369,
     "multa": {
       "total": 1450,
@@ -246,7 +246,7 @@
       },
       {
         "player": "arturo",
-        "aportado": 445,
+        "aportado": 531,
         "multa": true,
         "why": ""
       },
