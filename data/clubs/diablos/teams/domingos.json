@@ -97,7 +97,7 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-05T16:49:34Z",
+    "updated": "2026-12-07T01:18:00Z",
     "cuota": 369,
     "multa": {
       "total": 1450,
@@ -252,13 +252,13 @@
       },
       {
         "player": "juan",
-        "aportado": 330,
+        "aportado": 531,
         "multa": true,
         "why": ""
       },
       {
         "player": "alexis",
-        "aportado": 250,
+        "aportado": 369,
         "multa": true,
         "why": ""
       },
@@ -285,7 +285,7 @@
       },
       {
         "player": "jordy",
-        "aportado": 0,
+        "aportado": 200,
         "cuota": 200,
         "multa": false,
         "why": "llegó después"
