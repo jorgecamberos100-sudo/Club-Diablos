@@ -5,12 +5,6 @@
   "format": 11,
   "roster": [
     {
-      "player": "carlos",
-      "number": "1",
-      "note": "Portero becado",
-      "arbitraje": false
-    },
-    {
       "player": "carrillo",
       "number": "3"
     },
@@ -543,6 +537,39 @@
       "home": false,
       "venue": "Reforma",
       "score": null
+    },
+    {
+      "id": "cuartos-vuelta",
+      "jornada": "Cuartos de final · Vuelta",
+      "date": "2026-12-20T13:50:00-08:00",
+      "rival": "Cañoneros",
+      "home": false,
+      "venue": "Campo Reforma",
+      "score": null,
+      "attendance": {
+        "source": "Grupo de WhatsApp, captura de George 2026-12-19",
+        "updated": "2026-12-19T13:04:00-08:00",
+        "va": [
+          "corona",
+          "kael",
+          "metra",
+          "gelo",
+          "arturo",
+          "jorge",
+          "chepo",
+          "dani",
+          "ismael",
+          "jordy",
+          "juan",
+          "irving",
+          "isaias"
+        ],
+        "no": [],
+        "duda": [
+          "alexis",
+          "angel"
+        ]
+      }
     }
   ],
   "evaluations": []
