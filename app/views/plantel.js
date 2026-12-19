@@ -1,5 +1,5 @@
 // Plantel: tarjetas de jugador con media y atributos calculados por votos de compañeros.
-import { esc, icon } from "../util.js";
+import { esc, icon, store } from "../util.js";
 import { tierOf, DEFAULT_CFG } from "../rating.js";
 
 export const POS = { POR: "Portero", LAT: "Lateral", DFC: "Defensa central", MCD: "Medio defensivo", MCO: "Medio ofensivo", EXT: "Extremo", MC: "Medio centro", MI: "Medio izquierdo", MD: "Medio derecho", DC: "Delantero centro" };
@@ -31,7 +31,7 @@ export function howHtml(ctx) {
   return `<details class="how"><summary>Cómo se califica a cada jugador<span class="ar" aria-hidden="true">▶</span></summary><div class="ans">
     <p>Las calificaciones las ponen los compañeros, no el administrador. Nadie se califica a sí mismo y los votos son anónimos.</p>
     <ol>
-      <li><b>Atributos.</b> Al inicio y a mitad de temporada, cada jugador califica del 1 al 10 la velocidad, el tiro, el pase, el regate, la defensa y el físico de sus compañeros.</li>
+      <li><b>Atributos.</b> Al inicio y a mitad de temporada, cada jugador califica del 1 al 10 la velocidad, el tiro, el pase, el regate, la defensa y la físico de sus compañeros.</li>
       <li><b>Forma.</b> Al terminar cada partido, los que jugaron se califican entre sí del 1 al 10 y votan al mejor del partido. Cuentan los últimos 5 partidos.</li>
       <li><b>Compromiso.</b> El porcentaje de partidos que ha jugado.</li>
     </ol>
@@ -40,13 +40,33 @@ export function howHtml(ctx) {
   </div></details>`;
 }
 
+export function applyLocal(ctx) {
+  if (ctx._localApplied) return;
+  const local = store(ctx.key + ":localroster") || { added: [], removed: [] };
+  ctx._localApplied = true;
+
+  ctx.team.roster = ctx.team.roster.filter(r => !local.removed.includes(r.player));
+
+  local.added.forEach(p => {
+    ctx.playersById[p.id] = { id: p.id, name: p.name, positions: p.positions };
+    ctx.team.roster.push({ player: p.id, number: p.number });
+  });
+
+  return local;
+}
+
 export function render(ctx) {
+  applyLocal(ctx);
   const roster = ctx.team.roster.map((r) => ({ r, p: ctx.playersById[r.player] })).filter((x) => x.p);
   roster.sort((a, b) => (a.r.status === "congelado") - (b.r.status === "congelado") || (parseInt(a.r.number, 10) || 999) - (parseInt(b.r.number, 10) || 999) || a.p.name.localeCompare(b.p.name, "es"));
   const rated = roster.filter((x) => ctx.ratings[x.p.id] && ctx.ratings[x.p.id].media != null).length;
+  const local = store(ctx.key + ":localroster") || { added: [], removed: [] };
+  const msg = "Agregar o quitar jugadores se guarda solo en este celular. Deja picado un jugador para quitarlo.";
+
   return `<section class="s"><h2>Plantel <small>${roster.length} jugadores</small></h2>
     ${rated ? "" : "<p>Las tarjetas se llenan con los votos de los compañeros. Todavía no hay votaciones registradas.</p>"}
-    ${howHtml(ctx)}
+    <p class="hint">${msg}</p>
+    <div class="row-acts"><button type="button" class="btn" data-addp="1">Agregar jugador</button>${local.removed.length ? `<button type="button" class="btn ghost" data-restore="1">Restaurar quitados (${local.removed.length})</button>` : ""}</div>
     <div class="seg-tabs" role="tablist">${LINES.map(([k, l], i) => `<button type="button" role="tab" data-line="${k}" aria-selected="${i === 0}">${l}</button>`).join("")}</div>
     <div class="cards">${roster.map(({ r, p }) => `<div class="cw" data-line="${LINE_OF[(p.positions || [])[0]] || "otros"}">${card(p, r, ctx)}</div>`).join("")}</div></section>`;
 }
@@ -81,12 +101,124 @@ export function openSheet(ctx, id) {
 
 export function bind(root, ctx) {
   root.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-line], [data-p]");
+    const t = e.target.closest("[data-line], [data-p], [data-addp], [data-restore]");
     if (!t) return;
     if (t.dataset.p) { openSheet(ctx, t.dataset.p); return; }
-    if (t.tagName === "BUTTON") {
+if (t.dataset.addp) {
+      const host = document.getElementById("sheet");
+      host.innerHTML = `
+        <div class="bd" data-close="1"></div>
+        <div class="sp" role="dialog" aria-modal="true" aria-label="Agregar jugador">
+          <form class="sp-h"><div><h3>Agregar jugador</h3></div>
+          <button type="button" class="x" data-close="1" aria-label="Cerrar">${icon.close}</button></form>
+          <form class="sp-form">
+            <label><span>Nombre *</span><input type="text" name="name" required></label>
+            <label><span>Número</span><input type="number" name="number" min="1" max="99"></label>
+            <label><span>Posición</span><select name="position">${Object.entries(POS).map(([k,v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+            <button type="submit" class="btn">Guardar</button>
+          </form>
+        </div>
+      `;
+      host.hidden = false;
+      host.querySelector(".x").focus();
+      host.onclick = (e) => { if (e.target.closest("[data-close]")) { host.hidden = true; host.innerHTML = ""; } };
+      const form = host.querySelector(".sp-form");
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const fd = new FormData(form);
+        const newPlayer = {
+          id: "local-" + Date.now(),
+          name: fd.get("name"),
+          number: fd.get("number") ? parseInt(fd.get("number"), 10) : null,
+          positions: [fd.get("position")]
+        };
+        let local = store(ctx.key + ":localroster") || { added: [], removed: [] };
+        local.added.push(newPlayer);
+        store(ctx.key + ":localroster", local);
+        location.reload();
+      };
+    }
+    if (t.dataset.restore) {
+      let local = store(ctx.key + ":localroster") || { added: [], removed: [] };
+      local.removed = [];
+      store(ctx.key + ":localroster", local);
+      location.reload();
+    }
+    if (t.dataset.line) {
       root.querySelectorAll(".seg-tabs button").forEach((b) => b.setAttribute("aria-selected", b === t));
       root.querySelectorAll(".cw").forEach((c) => { c.hidden = t.dataset.line !== "todos" && c.dataset.line !== t.dataset.line; });
     }
+  });
+
+  let longPressTimer = null;
+  let startX = 0;
+  let startY = 0;
+  let longPressTarget = null;
+
+  root.addEventListener("pointerdown", (e) => {
+    const t = e.target.closest("[data-p]");
+    if (!t) return;
+    startX = e.clientX;
+    startY = e.clientY;
+    longPressTarget = t;
+    longPressTimer = setTimeout(() => {
+      const p = ctx.playersById[t.dataset.p];
+      const host = document.getElementById("sheet");
+      host.innerHTML = `
+        <div class="bd" data-close="1"></div>
+        <div class="sp" role="dialog" aria-modal="true" aria-label="Quitar jugador">
+          <div class="sp-h"><div><h3>¿Quitar a ${esc(p.name)} de tu plantel en este celular?</h3></div>
+          <button type="button" class="x" data-close="1" aria-label="Cerrar">${icon.close}</button></div>
+          <div class="sp-form">
+            <button type="button" class="btn danger" data-confirm-remove="1">Sí, quitar</button>
+            <button type="button" class="btn ghost" data-close="1">Cancelar</button>
+          </div>
+        </div>
+      `;
+      host.hidden = false;
+      host.querySelector(".x").focus();
+      host.onclick = (e) => {
+        const closeBtn = e.target.closest("[data-close]");
+        const confirmBtn = e.target.closest("[data-confirm-remove]");
+        if (closeBtn) {
+          host.hidden = true;
+          host.innerHTML = "";
+        }
+        if (confirmBtn) {
+          let local = store(ctx.key + ":localroster") || { added: [], removed: [] };
+          if (t.dataset.p.startsWith("local-")) {
+            local.added = local.added.filter(p => p.id !== t.dataset.p);
+          } else {
+            local.removed.push(t.dataset.p);
+          }
+          store(ctx.key + ":localroster", local);
+          location.reload();
+        }
+      };
+    }, 600);
+  });
+
+  root.addEventListener("pointermove", (e) => {
+    if (longPressTimer && longPressTarget) {
+      const dx = Math.abs(e.clientX - startX);
+      const dy = Math.abs(e.clientY - startY);
+      if (dx > 10 || dy > 10) {
+        clearTimeout(longPressTimer);
+        longPressTimer = null;
+        longPressTarget = null;
+      }
+    }
+  });
+
+  root.addEventListener("pointerup", () => {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+    longPressTarget = null;
+  });
+
+  root.addEventListener("pointercancel", () => {
+    clearTimeout(longPressTimer);
+    longPressTimer = null;
+    longPressTarget = null;
   });
 }
