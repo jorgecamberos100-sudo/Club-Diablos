@@ -1,6 +1,6 @@
 // Alineación: cancha con formaciones. Se arma tocando cada posición; se guarda en este celular.
 import { esc, store, icon, money } from "../util.js";
-import { POS } from "./plantel.js";
+import { POS, applyLocal } from "./plantel.js";
 import { nextMatch, whenText, versus, attendanceOf } from "../matches.js";
 
 const S = (c, t, x, y) => ({ c, t, x, y });
@@ -32,10 +32,12 @@ export const FORMS = {
 };
 
 function load(ctx) {
+  applyLocal(ctx);
   const forms = Object.keys(FORMS).filter((k) => FORMS[k].f === (ctx.team.format || 11));
   let st = store(ctx.key + ":lineup");
-  if (!st || !FORMS[st.form] || FORMS[st.form].f !== (ctx.team.format || 11)) st = { form: forms[0], slots: [] };
+  if (!st || !FORMS[st.form] || FORMS[st.form].f !== (ctx.team.format || 11)) st = { form: forms[0], slots: [], pos: [] };
   st.slots = FORMS[st.form].s.map((_, i) => st.slots[i] || null);
+  if (!st.pos || st.pos.length !== FORMS[st.form].s.length) st.pos = FORMS[st.form].s.map(() => null);
   return { st, forms };
 }
 const att = (ctx) => { const n = nextMatch(ctx.team); const A = n && attendanceOf(n, ctx.live); return A ? { va: new Set(A.va), no: new Set(A.no) } : null; };
@@ -44,8 +46,9 @@ const active = (ctx) => { const A = att(ctx); return ctx.team.roster.filter((r) 
 const conf = (A, id) => !A || A.va.has(id);
 const tag = (A, id) => (!A ? "" : A.va.has(id) ? '<span class="chip ok">Va</span>' : A.no.has(id) ? '<span class="chip na">No va</span>' : "");
 
-function token(ctx, pid, slot, i) {
-  const style = `left:${slot.x}%;top:${slot.y}%`;
+function token(ctx, pid, slot, i, st) {
+  const pos = st.pos[i];
+  const style = pos ? `left:${pos.x}%;top:${pos.y}%` : `left:${slot.x}%;top:${slot.y}%`;
   const p = pid ? ctx.playersById[pid] : null;
   if (!pid || !p) return `<button type="button" class="tk empty" data-slot="${i}" style="${style}" aria-label="Elegir ${esc(slot.c)}"><span class="tk-sh"></span><span class="tk-plus">+</span><span class="tk-pos">${esc(slot.c)}</span></button>`;
   const r = ctx.team.roster.find((x) => x.player === pid) || {};
@@ -81,17 +84,18 @@ function view(ctx) {
   const on = new Set(st.slots.filter(Boolean));
   const bench = active(ctx).filter((r) => !on.has(r.player));
   const filled = st.slots.filter(Boolean).length;
+  const hasPos = st.pos.some(p => p !== null);
   return `<section class="s"><h2>Alineación <small>${filled} de ${F.s.length}</small></h2>
     ${(() => { const n = nextMatch(ctx.team); return n ? `<p class="next">${esc((n.jornada ? n.jornada + " · " : "") + versus(n, ctx.club.name) + " · " + whenText(n.date))}</p>` : ""; })()}
     <div class="forms" role="group" aria-label="Formación">${forms.map((k) => `<button type="button" class="fm${k === st.form ? " on" : ""}" data-form="${k}" aria-pressed="${k === st.form}">${k}</button>`).join("")}</div>
     <div class="pitch">
       <svg class="lines" viewBox="0 0 100 135" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="0" width="100" height="135"/><line x1="0" y1="67.5" x2="100" y2="67.5"/><circle cx="50" cy="67.5" r="11"/><rect x="22" y="0" width="56" height="20"/><rect x="36" y="0" width="28" height="7"/><rect x="22" y="115" width="56" height="20"/><rect x="36" y="128" width="28" height="7"/></svg>
       <img class="pitch-wm" src="${esc(ctx.crest)}" alt="">
-      ${F.s.map((slot, i) => token(ctx, st.slots[i], slot, i)).join("")}
+      ${F.s.map((slot, i) => token(ctx, st.slots[i], slot, i, st)).join("")}
     </div>
     ${benchHtml(ctx, bench)}
     ${refHtml(ctx)}
-    <div class="row-acts"><span class="hint">Se guarda solo en este celular.</span>${filled ? '<button type="button" class="btn ghost" data-clear="1">Vaciar cancha</button>' : ""}</div></section>`;
+    <div class="row-acts"><span class="hint">Se guarda solo en este celular.</span>${filled ? '<button type="button" class="btn ghost" data-clear="1">Vaciar cancha</button>' : ""}${hasPos ? '<button type="button" class="btn ghost" data-resetpos="1">Restablecer posiciones</button>' : ""}</div></section>`;
 }
 
 function picker(ctx, i) {
@@ -122,14 +126,73 @@ export function render(ctx) { return `<div id="lineup">${view(ctx)}</div>`; }
 export function bind(root, ctx) {
   const host = document.getElementById("sheet");
   let cur = null;
+  let isDragging = false;
+  let dragStartX = 0;
+  let dragStartY = 0;
+  let dragStartToken = null;
+  let dragStartIndex = null;
   const close = () => { host.hidden = true; host.innerHTML = ""; };
   const redraw = () => { root.querySelector("#lineup").innerHTML = view(ctx); };
   const save = (fn) => { const { st } = load(ctx); fn(st); store(ctx.key + ":lineup", st); redraw(); };
   root.addEventListener("click", (e) => {
     const t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.form) save((st) => { if (st.form !== t.dataset.form) { const old = st.slots; st.form = t.dataset.form; st.slots = FORMS[st.form].s.map((_, i) => old[i] || null); } });
-    else if (t.dataset.slot != null) { cur = +t.dataset.slot; host.innerHTML = picker(ctx, cur); host.hidden = false; host.querySelector(".x").focus(); }
+    if (t.dataset.form) save((st) => { if (st.form !== t.dataset.form) { const old = st.slots; st.form = t.dataset.form; st.slots = FORMS[st.form].s.map((_, i) => old[i] || null); st.pos = FORMS[st.form].s.map(() => null); } });
+    else if (t.dataset.slot != null && !isDragging) { cur = +t.dataset.slot; host.innerHTML = picker(ctx, cur); host.hidden = false; host.querySelector(".x").focus(); }
     else if (t.dataset.clear) save((st) => { st.slots = st.slots.map(() => null); });
+    else if (t.dataset.resetpos) save((st) => { st.pos = FORMS[st.form].s.map(() => null); });
+  });
+  root.addEventListener("pointerdown", (e) => {
+    const t = e.target.closest(".tk"); if (!t || !root.contains(t)) return;
+    const rect = t.closest('.pitch').getBoundingClientRect();
+    dragStartX = e.clientX;
+    dragStartY = e.clientY;
+    dragStartToken = t;
+    dragStartIndex = +t.dataset.slot;
+    e.preventDefault();
+  }, { passive: false });
+  root.addEventListener("pointermove", (e) => {
+    if (!dragStartToken) return;
+    const dx = e.clientX - dragStartX;
+    const dy = e.clientY - dragStartY;
+    if (!isDragging && (dx * dx + dy * dy) > 36) {
+      isDragging = true;
+      dragStartToken.classList.add("dragging");
+      const pitch = dragStartToken.closest('.pitch');
+      pitch.style.cursor = 'grabbing';
+    }
+    if (isDragging) {
+      const pitch = dragStartToken.closest('.pitch');
+      const rect = pitch.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      dragStartToken.style.left = `${Math.max(4, Math.min(96, x))}%`;
+      dragStartToken.style.top = `${Math.max(4, Math.min(96, y))}%`;
+    }
+  });
+root.addEventListener("pointerup", (e) => {
+  if (!dragStartToken) return;
+  const pitch = dragStartToken.closest('.pitch');
+  if (isDragging) {
+    const rect = pitch.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    save((st) => {
+      st.pos[dragStartIndex] = { x: Math.max(4, Math.min(96, x)), y: Math.max(4, Math.min(96, y)) };
+    });
+  }
+  dragStartToken.classList.remove("dragging");
+  pitch.style.cursor = '';
+  dragStartToken = null;
+  dragStartIndex = null;
+  isDragging = false;
+});
+  root.addEventListener("pointercancel", (e) => {
+    if (!dragStartToken) return;
+    dragStartToken.classList.remove("dragging");
+    if (dragStartToken.closest('.pitch')) dragStartToken.closest('.pitch').style.cursor = '';
+    dragStartToken = null;
+    dragStartIndex = null;
+    isDragging = false;
   });
   host.onclick = (e) => {
     const t = e.target.closest("[data-close], [data-pick], [data-unpick]"); if (!t) return;

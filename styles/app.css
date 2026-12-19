@@ -750,3 +750,7 @@ details.danger summary { cursor: pointer; color: var(--muted); min-height: 30px;
 .acct li.sub { padding-left: 12px; font-size: 13px; color: var(--muted); }
 .acct li.sub span:first-child { color: var(--muted); }
 .acct li.sub span:last-child { font-variant-numeric: tabular-nums; }
+
+/* Plantel local y alineación arrastrable (2026-12-19) */
+.tk { touch-action: none; }
+.tk.dragging { z-index: 5; filter: brightness(1.15); }
