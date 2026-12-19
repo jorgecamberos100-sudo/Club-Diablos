@@ -97,7 +97,7 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-07T01:18:00Z",
+    "updated": "2026-12-19T08:00:00Z",
     "cuota": 369,
     "multa": {
       "total": 1450,
@@ -192,7 +192,7 @@
       },
       {
         "player": "lalo",
-        "aportado": 0,
+        "aportado": 531,
         "multa": true,
         "why": ""
       },
@@ -222,7 +222,7 @@
       },
       {
         "player": "kael",
-        "aportado": 0,
+        "aportado": 369,
         "multa": false,
         "why": "confirmó ese partido"
       },
