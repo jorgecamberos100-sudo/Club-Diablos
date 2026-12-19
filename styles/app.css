@@ -754,3 +754,12 @@ details.danger summary { cursor: pointer; color: var(--muted); min-height: 30px;
 /* Plantel local y alineación arrastrable (2026-12-19) */
 .tk { touch-action: none; }
 .tk.dragging { z-index: 5; filter: brightness(1.15); }
+
+/* Íconos de jugador más chicos, proporción tipo referencia 5-4-1 (2026-12-19) */
+.tk { width: 10.5cqw; height: 13cqw; }
+.tk::before { inset: -0.37cqw; }
+.tk-no { font-size: 4.1cqw; top: 1.4cqw; }
+.tk-pos { font-size: 1.76cqw; top: 5.3cqw; }
+.tk-nm { font-size: 2.5cqw; top: 7.4cqw; }
+.tk-plus { font-size: 5cqw; top: 1.1cqw; }
+.tk.empty .tk-pos { top: 6.8cqw; font-size: 2cqw; }
