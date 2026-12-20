@@ -91,7 +91,7 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-19T16:30:00-08:00",
+    "updated": "2026-12-20T12:35:00-08:00",
     "cuota": 369,
     "multa": {
       "total": 1450,
@@ -168,7 +168,7 @@
       },
       {
         "player": "jorge",
-        "aportado": 740,
+        "aportado": 531,
         "multa": true,
         "why": ""
       },
