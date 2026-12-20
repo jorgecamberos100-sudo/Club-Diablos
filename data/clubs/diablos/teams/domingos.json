@@ -91,7 +91,7 @@
     }
   ],
   "finance": {
-    "updated": "2026-12-19T08:00:00Z",
+    "updated": "2026-12-19T16:30:00-08:00",
     "cuota": 369,
     "multa": {
       "total": 1450,
@@ -107,7 +107,7 @@
         "k": "inscripcion",
         "label": "Inscripción del equipo",
         "costo": 2000,
-        "pagado": 700,
+        "pagado": 2000,
         "desc": "Entrada a la Liga Reforma. Ya trae 12 credenciales.",
         "short": "Entrada a la liga, ya trae 12 credenciales"
       },
@@ -123,7 +123,7 @@
         "k": "deposito",
         "label": "Depósito de garantía",
         "costo": 1500,
-        "pagado": 0,
+        "pagado": 1500,
         "desc": "Garantía que se queda con la liga mientras sigamos en ella. Se paga una sola vez y sirve para los torneos siguientes.",
         "short": "Se paga una vez y sirve para los siguientes torneos"
       },
@@ -131,7 +131,7 @@
         "k": "multa",
         "label": "Multa por default",
         "costo": 1450,
-        "pagado": 500,
+        "pagado": 1450,
         "desc": "Partido del 13 de septiembre que no se jugó."
       }
     ],
@@ -482,7 +482,11 @@
       }
     ],
     "ingresos": [],
-    "porteroNota": "Lo del portero (cuota, arbitraje y uniforme) lo cubre el equipo."
+    "porteroNota": "Lo del portero (cuota, arbitraje y uniforme) lo cubre el equipo.",
+    "liquidacion": {
+      "fecha": "2026-12-19",
+      "nota": "George liquidó todo con la liga: $3,750 (inscripción $1,300 + depósito $1,500 + multa $950). Salieron $2,424 de la caja y $1,326 de su bolsa. Caja en $0, deuda con la liga en $0. Los 9 que deben ($1,557) ahora le deben a él."
+    }
   },
   "lineups": [],
   "matches": [
